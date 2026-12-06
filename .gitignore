@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+cipherext/_lifox_security.dll
+cipherext/_lifox_security.so
