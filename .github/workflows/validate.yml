@@ -31,6 +31,13 @@ jobs:
           src/Main/veracryfox --text --test
           src/Main/veracryfox-wipe-test
           python3 Tests/test_volume_read.py --build-dir src --require-thread-pool
+      - name: Run native core and thread-pool tests
+        run: |
+          python3 Tests/test_encryption_thread_pool_lifecycle.py --build-dir src
+          python3 Tests/test_encryption_thread_pool_exceptions.py --build-dir src
+          python3 Tests/test_linux_process.py --build-dir src
+          python3 Tests/test_linux_mount_points.py --build-dir src --fuse-package=fuse3
+          python3 Tests/test_linux_mount_read_only.py --build-dir src
       - name: Run Lifox module tests
         run: |
           python3 security/lifox/build.py

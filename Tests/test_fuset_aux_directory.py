@@ -60,7 +60,7 @@ def main():
 #include <unistd.h>
 #include <stdio.h>
 #include <iostream>
-namespace VeraCrypt {
+namespace VeraCryFox {
 static bool IgnoreOwnership=false, FailAcl=false, Mounted=false;
 static int TestStatfs(int fd, struct statfs *info) {
     int result=fstatfs(fd, info);
@@ -77,7 +77,7 @@ struct FuseService { static void RemoveAuxMountParent(const string &, int=-1); }
 #define acl_set_fd_np TestSetAcl
 ''' + helpers + r'''
 }
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 int main(int argc, char **argv) {
     try {
         const std::string command=argv[1];

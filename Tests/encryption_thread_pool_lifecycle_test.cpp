@@ -13,7 +13,7 @@
 #include "Volume/EncryptionThreadPool.h"
 #include "Volume/Pkcs5Kdf.h"
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 
 static thread_local int AllocationCalls, FailAllocationAt;
 void *operator new (size_t size)
@@ -109,16 +109,16 @@ extern "C" int __wrap_pthread_join (pthread_t thread, void **result)
     Check (status == 0, "invalid/repeated worker join");
     return status;
 }
-extern "C" void __real__ZN9VeraCrypt9SyncEvent4WaitEv (SyncEvent *);
-extern "C" void __wrap__ZN9VeraCrypt9SyncEvent4WaitEv (SyncEvent *event)
+extern "C" void __real__ZN10VeraCryFox9SyncEvent4WaitEv (SyncEvent *);
+extern "C" void __wrap__ZN10VeraCryFox9SyncEvent4WaitEv (SyncEvent *event)
 {
-    __real__ZN9VeraCrypt9SyncEvent4WaitEv (event);
+    __real__ZN10VeraCryFox9SyncEvent4WaitEv (event);
     if (event == PausedWait.load()) WaitGate->Enter();
 }
-extern "C" void __real__ZN9VeraCrypt9SyncEvent6SignalEv (SyncEvent *);
-extern "C" void __wrap__ZN9VeraCrypt9SyncEvent6SignalEv (SyncEvent *event)
+extern "C" void __real__ZN10VeraCryFox9SyncEvent6SignalEv (SyncEvent *);
+extern "C" void __wrap__ZN10VeraCryFox9SyncEvent6SignalEv (SyncEvent *event)
 {
-    __real__ZN9VeraCrypt9SyncEvent6SignalEv (event);
+    __real__ZN10VeraCryFox9SyncEvent6SignalEv (event);
     SyncEvent *expected = event;
     if (PausedSignal.compare_exchange_strong (expected, nullptr)) SignalGate->Enter();
 }
@@ -154,7 +154,7 @@ public:
     { if (Barrier) Barrier->Enter(); std::memset (key.Get(), 0x5a, key.Size()); return 0; }
     int DeriveKey (const BufferPtr &key, const VolumePassword &password, const ConstBufferPtr &salt, int count, long volatile *) const override
     { return DeriveKey (key, password, salt, count); }
-    shared_ptr<VeraCrypt::Hash> GetHash () const override { return shared_ptr<VeraCrypt::Hash>(); }
+    shared_ptr<VeraCryFox::Hash> GetHash () const override { return shared_ptr<VeraCryFox::Hash>(); }
     int GetIterationCount (int) const override { return 1; }
     std::wstring GetName () const override { return L"lifecycle-test"; }
     Pkcs5Kdf *Clone () const override { return new TestKdf (Barrier); }

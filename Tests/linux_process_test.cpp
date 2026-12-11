@@ -16,7 +16,7 @@
 #include <iostream>
 #include <stdexcept>
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 typedef std::chrono::steady_clock Clock;
 
 static void Require (bool ok, const char *message)

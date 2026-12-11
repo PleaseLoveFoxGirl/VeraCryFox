@@ -3,7 +3,7 @@
 #include "Main/VolumeSnapshot.h"
 #include <iostream>
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 
 static void Require (bool condition, const char *message)
 {

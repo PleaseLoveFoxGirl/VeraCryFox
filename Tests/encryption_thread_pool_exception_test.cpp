@@ -13,7 +13,7 @@
 #include "Volume/EncryptionThreadPool.h"
 #include "Volume/Pkcs5Kdf.h"
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 
 static std::atomic<int> Clones (0), LiveClones (0);
 static thread_local bool FailNextAllocation;
@@ -122,7 +122,7 @@ public:
     { Mode.EncryptSectorsCurrentThread (key.Get(), 0, 1, key.Size()); return 0; }
     int DeriveKey (const BufferPtr &key, const VolumePassword &password, const ConstBufferPtr &salt, int iterations, long volatile *) const override
     { return DeriveKey (key, password, salt, iterations); }
-    shared_ptr<VeraCrypt::Hash> GetHash () const override { return shared_ptr<VeraCrypt::Hash>(); }
+    shared_ptr<VeraCryFox::Hash> GetHash () const override { return shared_ptr<VeraCryFox::Hash>(); }
     int GetIterationCount (int) const override { return 1; }
     std::wstring GetName () const override { return L"exception-test"; }
     Pkcs5Kdf *Clone () const override { return new TestKdf (Mode); }

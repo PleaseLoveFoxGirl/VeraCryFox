@@ -9,7 +9,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 
 static void Require (bool condition, const char *message)
 {

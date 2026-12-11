@@ -6,7 +6,7 @@
 #include <iostream>
 #include <sys/stat.h>
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 
 static string Root, AuxPath, MountedPath;
 static unsigned OpenCalls, FuseCalls, MountCalls, ChownCalls;
@@ -143,7 +143,7 @@ int main (int argc, char **argv)
         Root = argv[1];
         Directory::Create (Root + "/media");
         const string prefix = Root + "/media/veracrypt";
-        Require (setenv ("VERACRYPT_MOUNT_PREFIX", prefix.c_str(), 1) == 0, "set prefix");
+        Require (setenv ("VERACRYFOX_MOUNT_PREFIX", prefix.c_str(), 1) == 0, "set prefix");
         unsetenv ("SUDO_UID"); unsetenv ("SUDO_GID"); unsetenv ("DOAS_USER");
         const string first = prefix + "1";
         Directory::Create (first);

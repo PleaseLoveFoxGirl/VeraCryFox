@@ -47,7 +47,7 @@ def main():
         if "cxx11" not in symbols:
             command.append("-D_GLIBCXX_USE_CXX11_ABI=0")
         command += shlex.split(subprocess.check_output(
-            ["pkg-config", "--libs", args.fuse_package], text=True))
+            ["pkg-config", "--cflags", "--libs", args.fuse_package], text=True))
         subprocess.run(command, check=True, timeout=120)
         subprocess.run([str(binary), str(work)], check=True, timeout=30)
 

@@ -9,7 +9,7 @@
 #include <type_traits>
 #include <utility>
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 
 static const void *watched = NULL;
 static size_t watchedSize = 0;

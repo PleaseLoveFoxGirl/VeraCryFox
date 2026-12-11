@@ -22,7 +22,7 @@
 #include <fstream>
 #include <iostream>
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 
 // Same matching as --hash on the command line: the KDF name, the hash name
 // or its alternative name, or "argon2"/"argon2id".

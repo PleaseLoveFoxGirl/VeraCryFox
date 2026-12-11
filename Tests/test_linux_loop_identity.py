@@ -49,6 +49,7 @@ import ctypes
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -268,7 +269,8 @@ class LoopIdentityChecks:
             # With kernel cryptography, the loop device is to be detached once device-mapper releases it
             kept = loop_backing(loop) == backing and loop_autoclear(loop) is kernel
             if kernel:
-                kept = kept and dm_devices().get(self.dm_name, "").startswith("VERACRYPT-")
+                uuid = dm_devices().get(self.dm_name, "")
+                kept = kept and re.fullmatch(r"VERACRYFOX-[0-9]+-" + re.escape(self.dm_name), uuid) is not None
             self.expect(label + "-devices-kept", kept, f"{loop}: {loop_backing(loop)}, autoclear "
                         f"{loop_autoclear(loop)}, {self.dm_name}: {dm_devices().get(self.dm_name)}")
             holder()

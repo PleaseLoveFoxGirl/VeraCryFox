@@ -23,7 +23,7 @@ def main():
         parser.error("This build runner requires Linux")
     build = (args.build_dir or Path(tempfile.mkdtemp(prefix="vc-pool-lifecycle-"))).resolve()
     symbols = ("sysconf", "pthread_create", "pthread_join",
-               "_ZN9VeraCrypt9SyncEvent4WaitEv", "_ZN9VeraCrypt9SyncEvent6SignalEv")
+               "_ZN10VeraCryFox9SyncEvent4WaitEv", "_ZN10VeraCryFox9SyncEvent6SignalEv")
     exe = build_test(build, args.sanitize, "encryption_thread_pool_lifecycle_test.cpp",
                      ("Volume/Pkcs5Kdf.cpp", "Volume/VolumePassword.cpp"),
                      ["-Wl,--wrap=" + symbol for symbol in symbols])

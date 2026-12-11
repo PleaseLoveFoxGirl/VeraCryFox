@@ -36,7 +36,7 @@ HARNESS = r'''
 #include <stdexcept>
 #include <string>
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 static bool FreshHelper;
 static int ExecError;
 static bool ExitBeforeReady;
@@ -218,7 +218,7 @@ int main (int argc, char **argv)
         catch (const ExternalException &e)
         {
             string text = StringConverter::ToSingle (e.GetSubject());
-            Require (text.find ("Cannot start VeraCrypt's requester-access process (/proc/self/exe)") != string::npos
+            Require (text.find ("Cannot start VeraCryFox's requester-access process (/proc/self/exe)") != string::npos
                 && text.find (strerror (ENOENT)) != string::npos, "startup diagnostic lost context or errno");
         }
         std::cout << "PASS exact startup errno, diagnostic, and no fork-only/read-only fallback\n";

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <iostream>
 
-using namespace VeraCrypt;
+using namespace VeraCryFox;
 
 static bool ReadOnly;
 static unsigned LoopCalls, LoopFailures, Layers, ExpectedLayers;
@@ -41,13 +41,13 @@ extern "C" string WrapExecute (const string &program, const list<string> &args,
         return "";
     }
     Require (program == "dmsetup" && !a.empty() && a[0] == "create", "unexpected command");
-    string name = "veracrypt64";
+    string name = "veracryfox64";
     if (Layers + 1 != ExpectedLayers)
         name += "_" + StringConverter::ToSingle (ExpectedLayers - Layers - 2);
     vector<string> expected {"create"};
     if (ReadOnly) expected.push_back ("--readonly");
     expected.push_back ("--uuid");
-    expected.push_back ("VERACRYPT-987654321-" + name);
+    expected.push_back ("VERACRYFOX-987654321-" + name);
     expected.push_back (name);
     Require (a == expected, "device-mapper access mode, name or UUID changed");
     Require (input && input->Size() > 0, "missing device-mapper table");
@@ -98,7 +98,7 @@ struct TestVolume : Volume
         EncryptionNotCompleted = incomplete;
         VolumeFile.reset (new File);
         VolumeFile->Open (VolumeFilePath, File::OpenRead);
-        EA.reset (cascade ? static_cast<VeraCrypt::EncryptionAlgorithm *> (new SerpentTwofishAES) : new VeraCrypt::AES);
+        EA.reset (cascade ? static_cast<VeraCryFox::EncryptionAlgorithm *> (new SerpentTwofishAES) : new VeraCryFox::AES);
         SecureBuffer key (EA->GetKeySize());
         key.Zero();
         EA->SetKey (key);
