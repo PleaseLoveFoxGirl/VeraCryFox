@@ -1,0 +1,7 @@
+build*/
+.deps/
+*.pub
+*.sec
+*.pqs
+*.tmp.*
+__pycache__/

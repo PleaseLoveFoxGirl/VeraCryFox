@@ -1,105 +1,115 @@
 # VeraCryFox
 
-VeraCryFox 是从 CipherExt 工程中抽出的**完全自研**部分：`math/lifox` 与 `security/lifox` 保持 math / security 命名，提供可被 Tkinter 直接调用的原生密码与数学内核。与第三方参考实现（mbedtls、openssl、wolfssl、liboqs、mlpack 等）严格分离，本目录不包含任何上游源码。
+VeraCryFox 是从 VeraCrypt 原生源码体系派生的跨平台磁盘加密项目，同时保留独立的 Lifox 数学与安全研究模块。`src/` 是实际的原生产品代码，不是旧版 Tk 演示界面。
 
-## 目录
+> **当前阶段：工程验证版。** 上游能力的“源码存在”不等于本分支已经完成该平台、该配置的运行验证。请不要把本仓库描述成已经完整复刻并验证了 VeraCrypt 的全部功能。发布资产和下方测试矩阵说明实际验证范围。
 
-```
-math/lifox/       SHA-256、ChaCha20、GF(2)、PFR 定点能量、Thue–Morse、簇突变、正则性摘要、子集采样、TC 组合器
-security/lifox/   Poly1305、AEAD、异态加密、签名、完整性、C API（lifox_capi.c）与构建脚本
-cipherext/        ctypes 绑定、随机擦除、可否认隐藏卷
-tests/            集成检查与双平台日志
-demo_gui.py       三页演示界面（安全擦除 / 隐藏卷 / 内核自检）
-```
+## 原生卷功能
 
-## 构建与运行
+- 文件容器及分区／设备卷创建、挂载、卸载；标准卷和隐藏卷。
+- 连续卷创建向导，密码、PIM、密钥文件、加密算法和文件系统选择。
+- AES、Serpent、Twofish、Camellia、Kuznyechik 及组合算法，XTS 模式。
+- 密钥文件生成、安全令牌、收藏卷、自动挂载、密码及密钥变更。
+- 卷头备份／恢复、卷扩容、性能测试和算法测试向量。
+- Windows 原生挂载驱动、系统加密、预启动认证、就地加解密和救援盘相关上游实现。
+- Unix 原生核心及 FUSE 实现，保留 Linux、macOS、FreeBSD、OpenBSD 平台分支。
+
+上述为代码能力范围。系统盘、隐藏操作系统、预启动环境和 Windows 驱动必须分别在隔离环境验证，不能由 Linux 容器测试推断其可用性。
+
+## 本分支新增的工具
+
+### 可组合擦除
+
+Unix／wx 原生界面支持按顺序组合 ZERO、0xFF、0xAA、0x55、OS 加密随机数、DoD 3／7 遍、Schneier 7 遍、Gutmann 35 遍和随机 256 遍算法。可以指定 1–1024 总遍数或执行完整算法序列，并逐遍 SHA-256 读回校验。文件支持协作式取消、擦除后截断和删除；Linux 裸设备要求输入完整路径，检查挂载、分区和依赖设备，并使用独占设备句柄。
+
+多遍覆写**不等于**物理擦除保证。SSD／闪存磨损均衡、日志与 CoW 文件系统、网络存储、快照、虚拟磁盘、坏块重映射及硬件缓存都可能保留旧数据。取消只能在当前 I/O 返回后生效，不能强行解除卡死的内核 I/O。
+
+Windows 通用擦除工具尚在整理，不能用 Windows 格式化流程已有擦除步骤来宣称新工具已经完成。
+
+### 交互熵与密钥文件
+
+Unix 卷创建和密钥文件生成界面将鼠标坐标、按键状态及时间戳混入现有随机池，Windows 原生随机池已有鼠标和键盘钩子。交互事件只补充操作系统 CSPRNG，不替代它；不记录按键文本，也不把事件计数当作实际熵的严格测量。
+
+### 加密密钥库
+
+密钥库是一个普通标准加密卷，密钥文件位于卷内 `keys` 目录。界面支持创建／解锁、导入、导出、删除以及关闭时卸载。它没有另造加密格式，也不要求把密钥库格式写入卷头。导出文件离开加密卷后不再受密钥库保护，导出和删除需要确认。
+
+## 构建
+
+### Linux
+
+依赖：GCC/G++、GNU Make、YASM、pkg-config、wxWidgets 3.2、FUSE 3、PCSC-lite，以及常用 GTK／udev／blkid 开发包。
 
 ```sh
-python security/lifox/build.py      # 生成 cipherext/_lifox_security.dll 或 .so
-python tests/test_lifox_integration.py
-python demo_gui.py
+make -C src WITHFUSE3=1 -j2
+src/Main/veracryfox --text --test
+make -C src WITHFUSE3=1 -j2 vcf-wipe-test
+src/Main/veracryfox-wipe-test
 ```
 
-Windows 需 MinGW gcc 与 `-ladvapi32`（脚本已处理）；Unix 使用 gcc/clang。
+默认擦除测试只操作临时普通文件，不擦除设备。设备测试必须显式传入专门隔离的目标，并且会先拒绝挂载设备：
 
-## 设计映射
+```sh
+src/Main/veracryfox-wipe-test --isolated-device /dev/你的隔离测试设备
+```
 
-| 前沿方向 | 落地机制 |
+**不要在包含重要数据的磁盘上运行设备测试。** 即使路径确认也不能恢复误擦除的数据。
+
+生成 Linux 安装程序：
+
+```sh
+make -C src WITHFUSE3=1 package
+```
+
+安装程序位于 `src/Setup/Linux/`。GUI 和命令行共用同一个原生可执行文件。
+
+### Lifox 研究模块
+
+```sh
+python3 security/lifox/build.py
+python3 Tests/test_lifox_integration.py
+```
+
+Lifox 与 VeraCrypt 兼容卷格式的密码链保持分离。未经独立密码学审计，不以自研算法替换标准卷格式的成熟密码链。
+
+### Windows
+
+使用 Visual Studio 2022、MSVC v143、匹配的 Windows SDK／WDK、NASM 和 YASM，打开 `src/VeraCryFox.sln`。`src/Boot/Windows/` 下随源码保存的二进制资源是 Windows 工程构建输入，不应按构建垃圾删除。
+
+驱动必须按目标架构重新构建、完成 INF 校验、生成目录文件并正确签名。仅生成 `.sys` 文件不等于驱动可安装或可启动。测试签名只能用于隔离实验机；不得混用上游预编译驱动冒充本分支产物。
+
+### macOS 与其他 Unix
+
+保留上游构建入口和平台源码。当前没有本分支的 macOS 实机构建或运行验证结果，因此暂不提供声称可用的 macOS 发布产物。
+
+## 验证状态
+
+| 项目 | 当前实测结果 |
 | --- | --- |
-| 矩阵乘法复杂度 | GF(2) 64×64 分块线性层 |
-| 多项式 Freiman–Ruzsa | 字节直方图加法能量（8.24 定点）健康检查 |
-| 非周期铺砌 | Thue–Morse 非周期调度字 |
-| 正则性结构 | MMR + 综合征完整性摘要与损伤定位 |
-| 可积概率（采样） | reservoir 子集采样 |
-| 可积概率（分块组合） | 簇突变密钥调度 |
-| 簇代数 | y 变量突变与派生 |
-| 拓扑循环同调 TC | 循环迹组合器哈希 |
+| Linux x86-64 原生构建、FUSE 3 链接 | 已通过 |
+| 加密算法自检 | 已通过全部内置算法自检 |
+| AES／SHA-512／ext4 普通容器 | 已完成创建、挂载、写入、卸载、再挂载及内容校验 |
+| 原生密钥文件生成 | 已实测 128 字节及 Unix `0600` 权限 |
+| 新增擦除引擎 | 17 项普通文件／拒绝／取消测试通过；隔离 loop 设备另 5 项通过 |
+| 隔离 loop 设备保护 | 挂载时拒绝且后端哈希不变；卸载后擦除、读回全零通过 |
+| Lifox／高级工具 Python 测试 | 20 项通过 |
+| Windows x64 驱动 | 仅二进制编译；INF 校验、目录文件、签名和安装验证尚未完成 |
+| Windows 完整程序、ARM64、安装包 | 尚未形成已验证发布产物 |
+| 系统盘、预启动、隐藏 OS、就地加解密 | 尚未在本分支隔离恢复环境中验证 |
+| Lifox 定制内核运行 | 未验证；普通 Linux 容器测试使用发行版标准内核 |
+| macOS 实机 | 未构建、未运行 |
 
-## 三个界面页
+验证环境为 Debian 13 x86-64 实验机，测试日期为 2026-12-12。普通卷往返验证针对对应构建；后续改动仍需继续回归。新增密钥库的界面操作由维护者手动验证，当前不宣称已覆盖所有桌面环境。
 
-| 页面 | 功能 | 验证 |
-| --- | --- | --- |
-| 安全擦除 | 1–32 遍 OS 随机数覆写，每块写入前 PFR 校验，fsync 后截断 | 报告含大小、遍数、校验块数、耗时 |
-| 隐藏卷 | 载体=盐+AEAD 密文+随机填充；隐藏偏移由密码派生；双密码分别打开隐藏/外层 | 隐藏/外层内容各自正确，错误密码认证失败，载体通过 PFR |
-| 内核自检 | 自检、AEAD、PFR 随机/结构判别、完整性与损伤定位 | JSON 结果，含损伤偏移 |
+## 源码与发布
 
-## 验证结果
+仓库提交包含原生完整源码、研究模块、构建脚本、测试、翻译及文档所需的本地资源；不包含 `.git` 历史压缩包、临时实验脚本、远程机器凭据、独立参考源码副本或本机编译中间文件。wxWidgets 等外部构建依赖由其上游单独获取。
 
-| 项目 | Windows（MinGW gcc 13.2） | Linux（Debian 12 / gcc 12.2） |
-| --- | --- | --- |
-| 原生核心构建 | 通过 | 通过 |
-| 集成检查 | 15/15 PASS | 15/15 PASS |
-| GUI | 构造并运行通过 | 模块导入通过（python3-tk） |
+GitHub Release 提供实际生成的 Linux 安装程序、原始可执行文件、测试记录及 SHA-256 校验文件。没有对应已验证产物时不放置伪造的 Windows 或 macOS 下载。发布前的测试版会标记为 **Pre-release**。
 
-检查覆盖：原生自检、AEAD 回环与篡改拒绝、PFR 随机接受/结构拒绝、完整性完好/损伤定位、擦除截断、隐藏卷创建与双密码打开、错误密码拒绝、GUI 导入。
+## 安全与许可
 
-### Windows 日志
-
-```text
-PASS native core available
-PASS selftest
-PASS aead roundtrip
-PASS aead tamper rejected
-PASS pfr random accepted
-PASS pfr structured rejected
-PASS integrity intact
-PASS integrity damage located (offset=8192)
-PASS wipe truncates
-PASS hidden volume created
-PASS carrier passes PFR
-PASS hidden payload recovered
-PASS outer payload recovered
-PASS wrong password rejected
-PASS gui module imports
-
-ALL CHECKS PASSED
-```
-
-### Linux 日志
-
-```text
-PASS native core available
-PASS selftest
-PASS aead roundtrip
-PASS aead tamper rejected
-PASS pfr random accepted
-PASS pfr structured rejected
-PASS integrity intact
-PASS integrity damage located (offset=8192)
-PASS wipe truncates
-PASS hidden volume created
-PASS carrier passes PFR
-PASS hidden payload recovered
-PASS outer payload recovered
-PASS wrong password rejected
-PASS gui module imports
-
-ALL CHECKS PASSED
-```
-
-## 边界
-
-- Lifox 签名为 WOTS+/Merkle 演示实现，生产签名应使用 Ed25519 等成熟方案。
-- 隐藏卷为容器级可否认存储，不等同于分区级隐藏卷。
-- SSD 因磨损均衡与写放大，随机覆写不保证物理残留清除。
-- 本目录不修改 VeraCrypt 原生卷驱动与挂载路径。
+- 先备份，再测试系统盘、分区、设备及就地转换；准备可启动恢复介质和经过验证的回滚路径。
+- 生产密钥和口令不要通过命令行、聊天、日志或测试脚本传递。
+- 本仓库不提供“绝对安全”或“百分之百可启动”的承诺。
+- VeraCrypt、TrueCrypt 及第三方组件的版权与许可保留在 `License.txt`、`src/NOTICE` 和各源文件头中。VeraCryFox 与 VeraCrypt 上游不是同一个发布主体。

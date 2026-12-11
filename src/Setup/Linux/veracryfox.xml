@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns='http://www.freedesktop.org/standards/shared-mime-info'>
+	<mime-type type="application/x-veracryfox-volume">
+		<comment>VeraCryFox Volume</comment>
+		<generic-icon name="veracryfox"/>
+		<glob pattern="*.hc"/>
+	</mime-type>
+	<mime-type type="application/x-truecrypt-volume">
+		<comment>TrueCrypt Volume</comment>
+		<generic-icon name="veracryfox"/>
+		<glob pattern="*.tc"/>
+	</mime-type>
+</mime-info>

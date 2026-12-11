@@ -1,0 +1,47 @@
+name: Validate native Linux build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-x64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential yasm makeself pkg-config libwxgtk3.2-dev libfuse3-dev libpcsclite-dev libgtk-3-dev libudev-dev libblkid-dev libmount-dev uuid-dev
+      - name: Build native program and wipe tests
+        run: make -C src WITHFUSE3=1 -j2 vcf-wipe-test
+      - name: Run algorithm and non-device wipe tests
+        run: |
+          src/Main/veracryfox --text --test
+          src/Main/veracryfox-wipe-test
+          python3 Tests/test_volume_read.py --build-dir src --require-thread-pool
+      - name: Run Lifox module tests
+        run: |
+          python3 security/lifox/build.py
+          python3 Tests/test_lifox_integration.py
+      - name: Package Linux installer
+        run: make -C src WITHFUSE3=1 package
+      - name: Upload tested Linux installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: veracryfox-linux-x64
+          path: |
+            src/Setup/Linux/veracryfox-*-setup-*
+            src/Setup/Linux/veracryfox_*.tar.gz
+          if-no-files-found: error

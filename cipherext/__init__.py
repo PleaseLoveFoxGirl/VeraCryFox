@@ -1,1 +1,1 @@
-"""VeraCryFox: Lifox math/security core with Tkinter front end."""
+"""Lifox integration, advanced wiping, interactive entropy and encrypted key vaults."""

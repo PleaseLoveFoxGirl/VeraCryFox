@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=VeraCryFox
+GenericName=VeraCryFox volume manager
+Comment=Create and mount VeraCryFox encrypted volumes
+Icon=veracryfox
+Exec=AppRun
+Categories=System;Security;Utility;Filesystem;
+Keywords=encryption,filesystem
+Terminal=false
+MimeType=application/x-veracryfox-volume;application/x-truecrypt-volume;

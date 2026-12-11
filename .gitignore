@@ -1,4 +1,120 @@
+# Editors and local environments
+.vscode/
+.idea/
+.vs/
+src/.vs/
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+
+# Native build intermediates
+*.o
+*.o0
+*.d
+*.a
+*.h.gch
+*.osse41
+*.ossse3
+*.oshani
+*.oaesni
+*.oavx2
+*.oarmv8crypto
+*.oo
+*.o.32
+*.o.64
+*.bmp.h
+*.xml.h
+*.txt.h
+src/Main/veracryfox
+src/Main/veracryfox-wipe-test
+src/Main/veracrypt
+src/wxrelease/
+src/wxdebug/
+
+# Linux packaging
+src/Setup/Linux/packaging/
+src/Setup/Linux/usr/
+src/Setup/Linux/veracryfox.AppDir/usr/
+src/Setup/Linux/veracryfox.AppDir/veracryfox.png
+src/Setup/Linux/veracryfox_*.tar.gz
+src/Setup/Linux/veracryfox-*-setup-*
+
+# macOS packaging
+src/Main/VeraCryFox
+src/Main/VeraCryFox.app
+src/Main/*.dmg
+src/Setup/MacOSX/*.pkg
+.DS_Store
+
+# Distribution packaging
+src/Build/Packaging/arch/pkg/
+src/Build/Packaging/arch/src/
+src/Build/Packaging/arch/PKGBUILD.release
+src/Build/Packaging/arch/*.pkg.tar*
+src/Build/Packaging/arch/*.log
+
+# Windows build outputs. The checked-in Boot/Windows resources are source
+# inputs required by the Windows projects, not generated build products.
+src/Boot/Windows/obj/
+src/Common/Debug/
+src/Common/obj_driver_debug/
+src/Common/obj_driver_release/
+src/Common/Release/
+src/Common/x64/
+src/Common/ARM64/
+src/Common/*.log
+src/Crypto/Debug/
+src/Crypto/obj_driver_debug/
+src/Crypto/obj_driver_release/
+src/Crypto/Release/
+src/Crypto/x64/
+src/Crypto/ARM64/
+src/Debug/
+src/Release/
+src/Driver/Debug/
+src/Driver/obj/
+src/Driver/obj_driver_debug/
+src/Driver/obj_driver_release/
+src/Driver/Release/
+src/Driver/x64/
+src/Driver/ARM64/
+src/ExpandVolume/Debug/
+src/ExpandVolume/Release/
+src/ExpandVolume/x64/
+src/ExpandVolume/ARM64/
+src/ExpandVolume/*.tlb
+src/Format/Debug/
+src/Format/Release/
+src/Format/x64/
+src/Format/ARM64/
+src/Format/*.tlb
+src/Format/FormatCom_h.h
+src/Format/FormatCom_i.c
+src/Mount/Debug/
+src/Mount/Release/
+src/Mount/x64/
+src/Mount/ARM64/
+src/Mount/*.tlb
+src/Mount/MainCom_h.h
+src/Mount/MainCom_i.c
+src/Setup/Debug/
+src/Setup/PortableDebug/
+src/Setup/Release/
+src/Setup/PortableRelease/
+src/SetupDLL/Debug/
+src/SetupDLL/Release/
+
+# Test and research runtime logs
+Tests/*.log
+
+# Locally built Lifox libraries
 cipherext/_lifox_security.dll
 cipherext/_lifox_security.so
+
+# Reference checkout and local packaging; never publish lab material.
+VeraCrypt/
+*.tar.gz
+*.rdp
+*.pem
+*.key
